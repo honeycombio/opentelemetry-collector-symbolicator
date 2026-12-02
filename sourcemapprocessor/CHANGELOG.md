@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- maint: bump symbolic-go to v0.0.9 so the processor builds with Go 1.27.4 (#153) | @tdarwin
+
 ## v1.0.4 - 2026/07/07
 
 - fix(sourcemap-processor): correct sourceMappingURL lookup when multiple are present (#149) | @robbkidd

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- maint: bump symbolic-go to v0.0.9 so the processor builds with Go 1.27.4 (#153) | @tdarwin
+
 ## v1.0.1 - 2026/01/12
 
 - maint: bump dependency to v1.45.0/v0.139.0 (#143) | @TylerHelmuth
