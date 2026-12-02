@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- maint: bump symbolic-go to v0.0.9 so the processor builds with Go 1.27.4 (#153) | @tdarwin
+
 ## v1.0.3 - 2026/09/18
 
 - fix: apply missing-dSYM fallback on cached fetch errors so repeated occurrences of the same binary UUID (e.g. system frameworks) don't fail symbolication of the whole record (#151) | @jclr
