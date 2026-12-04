@@ -20,7 +20,7 @@ var (
 )
 
 const (
-	processorVersion = "1.0.1"
+	processorVersion = "1.0.2"
 )
 
 func createDefaultConfig() component.Config {

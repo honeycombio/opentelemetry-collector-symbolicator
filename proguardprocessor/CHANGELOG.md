@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.0.2 - 2026/12/02
+
 - maint: bump symbolic-go to v0.0.9 so the processor builds with Go 1.27.4 (#153) | @tdarwin
 
 ## v1.0.1 - 2026/01/12

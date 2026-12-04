@@ -17,7 +17,7 @@ var (
 )
 
 const (
-	processorVersion = "1.0.4"
+	processorVersion = "1.0.5"
 )
 
 // createDefaultConfig creates the default configuration for the processor.
