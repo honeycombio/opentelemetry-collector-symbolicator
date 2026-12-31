@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- fix: apply missing-dSYM fallback on cached fetch errors in `symbolicateStackLine` so repeated occurrences of the same binary UUID in generic stack traces don't fail symbolication of the record
+
 ## v1.0.4 - 2026/12/02
 
 - maint: bump symbolic-go to v0.0.9 so the processor builds with Go 1.27.4 (#153) | @tdarwin
