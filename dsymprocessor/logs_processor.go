@@ -239,6 +239,9 @@ func (sp *symbolicatorProcessor) symbolicateStackLine(ctx context.Context, line,
 
 	// Check if we have a cached fetch error for this UUID
 	if cachedError, exists := fetchErrorCache[uuid]; exists {
+		if errors.Is(cachedError, errFailedToFindDSYM) {
+			return line, nil
+		}
 		return "", cachedError
 	}
 

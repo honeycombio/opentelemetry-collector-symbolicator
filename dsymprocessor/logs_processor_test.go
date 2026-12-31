@@ -616,6 +616,54 @@ func TestErrorCaching_GenericStackTrace(t *testing.T) {
 	assert.True(t, failed.Bool())
 }
 
+func TestErrorCaching_MissingDSYMFallback_GenericStackTrace(t *testing.T) {
+	ctx := context.Background()
+	cfg := createDefaultConfig().(*Config)
+
+	tb, attributes, cleanup := createTestTelemetry(t)
+	defer cleanup()
+
+	// Simulate a missing dSYM (e.g. a system framework never uploaded to S3).
+	// The underlying store error wraps errFailedToFindDSYM, just like the real
+	// dsymStore does, and it's surfaced through a FetchError so it gets cached.
+	symbolicator := &testSymbolicatorWithErrors{
+		returnFetchError: true,
+		err:              fmt.Errorf("%w: some/path", errFailedToFindDSYM),
+	}
+
+	processor := newSymbolicatorProcessor(ctx, cfg, processor.Settings{
+		TelemetrySettings: component.TelemetrySettings{
+			Logger: zaptest.NewLogger(t),
+		},
+	}, symbolicator, tb, attributes)
+
+	uuid := "AAAAAAAA-AAAA-AAAA-AAAA-AAAAAAAAAAAA"
+	line0 := fmt.Sprintf("0 UIKitCore 0x0000000180001000 %s + 1000", uuid)
+	line1 := fmt.Sprintf("1 UIKitCore 0x0000000180002000 %s + 2000", uuid)
+
+	logs := plog.NewLogs()
+	resourceLog := logs.ResourceLogs().AppendEmpty()
+	resourceLog.Resource().Attributes().PutStr(cfg.BuildUUIDAttributeKey, "6A8CB813-45F6-3652-AD33-778FD1EAB196")
+	resourceLog.Resource().Attributes().PutStr(cfg.AppExecutableAttributeKey, "MyApp")
+	scopeLog := resourceLog.ScopeLogs().AppendEmpty()
+	log := scopeLog.LogRecords().AppendEmpty()
+	log.Attributes().PutStr(cfg.StackTraceAttributeKey, line0+"\n"+line1)
+
+	processor.processStackTraceAttributes(ctx, log.Attributes(), resourceLog.Resource().Attributes())
+
+	// Only the first occurrence should hit the symbolicator; the second reuses the cache.
+	assert.Equal(t, 1, symbolicator.callCount)
+
+	// Both lines should fall back gracefully to the original line instead of failing the record.
+	stackTrace, ok := log.Attributes().Get(cfg.StackTraceAttributeKey)
+	assert.True(t, ok)
+	assert.Equal(t, line0+"\n"+line1, stackTrace.Str())
+
+	// The record should NOT be marked as a symbolication failure.
+	failed, hasFailure := log.Attributes().Get(cfg.SymbolicatorFailureAttributeKey)
+	assert.False(t, hasFailure && failed.Bool())
+}
+
 func TestErrorCaching_MetricKit(t *testing.T) {
 	ctx := context.Background()
 	cfg := createDefaultConfig().(*Config)
